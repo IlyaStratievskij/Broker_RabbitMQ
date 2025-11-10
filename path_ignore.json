@@ -1,0 +1,26 @@
+{
+  "exclude": [
+    "docs",
+    "goBuild",
+    "cmd",
+    "coverage_linux_html",
+    "coverage_win_html",
+    "details",
+    "tests",
+    "rabbitmq_broker_data",
+    "scripts",
+    "build",
+
+    "pkg/rabbitmq/broker_consume_test.go",
+    "pkg/rabbitmq/broker_init_test.go",
+    "pkg/rabbitmq/broker_send_test.go",
+    "pkg/rabbitmq/broker_shutdown_test.go",
+
+    "internal/rabbitmq/broker_service/broker_struct_rmq_test.go",
+    "internal/rabbitmq/broker_service/channels_test.go",
+    "internal/rabbitmq/broker_service/exchange_initializator_test.go",
+    "internal/rabbitmq/broker_service/graceful_shutdown_test.go",
+    "internal/rabbitmq/broker_service/queue_initializator_test.go",
+    "internal/rabbitmq/config/broker_config_test.go"
+  ]
+}

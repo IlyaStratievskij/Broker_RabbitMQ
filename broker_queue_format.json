@@ -1,0 +1,351 @@
+{
+    "title": "Спецификация взаимодействия сервисов через RabbitMQ (v2)",
+    "version": "2.0.0",
+    "format": "JSON",
+    "description": "Документ описывает формат конфигурационного файла для настройки взаимодействия микросервисов через RabbitMQ с поддержкой RPC-запросов, retry-логики и dead letter queues",
+
+    "exchanges": {
+        "description": "Описание всех обменников (exchanges), которые участвуют в системе. При запуске системы каждый сервис читает информацию о своих обменниках и создаёт их",
+        "example": {
+            "api.exchange": {
+                "type": "direct",
+                "description": "Обменник для запросов через Internal API"
+            },
+            "api.exchange.retry": {
+                "type": "direct",
+                "description": "Обменник для повторных событий Internal API"
+            },
+            "api.exchange.dead": {
+                "type": "direct",
+                "description": "DLX для сообщений Internal API"
+            },
+            "api.exchange.reply": {
+                "type": "direct",
+                "description": "Exchange для ответов RPC InternalApi"
+            }
+        },
+        "fields": {
+            "type": {
+                "description": "Тип обменника",
+                "values": ["direct", "topic", "fanout", "headers"],
+                "required": true
+            },
+            "description": {
+                "description": "Описание назначения обменника",
+                "type": "string",
+                "required": true
+            }
+        }
+    },
+
+    "queues": {
+        "description": "Описание всех очередей, которые участвуют в системе. При запуске системы каждый сервис читает информацию о своих очередях и создаёт их",
+        "example": {
+            "api.role.create.queue": {
+                "exchange": "api.exchange",
+                "routing_key": "api.role.create",
+                "durable": true,
+                "exclusive": false,
+                "auto_delete": false,
+                "x-max-length-bytes": 52428800,
+                "x-dead-letter-exchange": "api.exchange.retry",
+                "x-dead-letter-routing-key": "api.role.create",
+                "description": "Основная очередь для RPC-запросов на создание правил авторизации"
+            },
+            "api.role.create.queue.retry": {
+                "exchange": "api.exchange.retry",
+                "routing_key": "api.role.create",
+                "durable": true,
+                "exclusive": false,
+                "auto_delete": false,
+                "x-message-ttl_ms": 5000,
+                "x-max-length-bytes": 52428800,
+                "x-dead-letter-exchange": "api.exchange",
+                "x-dead-letter-routing-key": "api.role.create",
+                "description": "Retry-очередь для api.role.create"
+            },
+            "api.role.create.queue.dead": {
+                "exchange": "api.exchange.dead",
+                "routing_key": "api.role.create",
+                "durable": true,
+                "exclusive": false,
+                "auto_delete": false,
+                "x-message-ttl_ms": 604800000,
+                "x-max-length-bytes": 52428800,
+                "description": "Dead-очередь для api.role.create (сообщения, требующие ручной обработки)"
+            },
+            "api.responses.queue": {
+                "exchange": "api.exchange.reply",
+                "routing_key": "api.responses",
+                "durable": true,
+                "exclusive": false,
+                "auto_delete": false,
+                "x-message-ttl_ms": 60000,
+                "x-max-length-bytes": 10485760,
+                "x-dead-letter-exchange": "api.exchange.dead",
+                "x-dead-letter-routing-key": "api.responses",
+                "description": "Очередь для ответов на RPC-запросы InternalApi (ephemeral)"
+            }
+        },
+        "fields": {
+            "exchange": {
+                "description": "Имя обменника, к которому привязана очередь",
+                "type": "string",
+                "required": true
+            },
+            "routing_key": {
+                "description": "Ключ маршрутизации для привязки к обменнику",
+                "type": "string",
+                "required": true
+            },
+            "durable": {
+                "description": "Если true - очередь сохранится даже при перезапуске RabbitMQ",
+                "type": "boolean",
+                "default": true,
+                "required": false
+            },
+            "exclusive": {
+                "description": "Если true - очередь доступна только для текущего соединения",
+                "type": "boolean",
+                "default": false,
+                "required": false
+            },
+            "auto_delete": {
+                "description": "Если true - очередь удаляется автоматически при отсутствии потребителей",
+                "type": "boolean",
+                "default": false,
+                "required": false
+            },
+            "x-max-length-bytes": {
+                "description": "Максимальный размер очереди в байтах",
+                "type": "integer",
+                "required": false
+            },
+            "x-message-ttl_ms": {
+                "description": "Время жизни сообщений в очереди в миллисекундах",
+                "type": "integer",
+                "required": false
+            },
+            "x-dead-letter-exchange": {
+                "description": "Обменник для сообщений, которые не могут быть доставлены",
+                "type": "string",
+                "required": false
+            },
+            "x-dead-letter-routing-key": {
+                "description": "Ключ маршрутизации для dead letter exchange",
+                "type": "string",
+                "required": false
+            },
+            "description": {
+                "description": "Описание назначения очереди",
+                "type": "string",
+                "required": true
+            }
+        }
+    },
+
+    "event_types": {
+        "description": "Типы событий/сообщений, которые могут проходить в системе. Событие может быть с обратным ответом (RPC) и без него (fire-and-forget)",
+        "example": {
+            "api_role_create": {
+                "queue": "api.role.create.queue",
+                "reply_to_queue": "api.responses.queue",
+                "dead_to_queue": "api.role.create.queue.dead",
+                "retry_to_queue": "api.role.create.queue.retry",
+                "mandatory": true,
+                "delivery_mode": 2,
+                "publisher_confirms": true,
+                "max_retries": 3,
+                "consumer_prefetch": 50,
+                "comment": "RPC-запрос на создание правила авторизации",
+                "request_example": {
+                    "role_name": "admin",
+                    "permissions": ["read", "write", "delete"],
+                    "description": "Administrator role"
+                },
+                "response_example": {
+                    "role_id": "role-123",
+                    "status": "success",
+                    "message": "Role created successfully"
+                }
+            }
+        },
+        "fields": {
+            "queue": {
+                "description": "Основная очередь для обработки события",
+                "type": "string",
+                "required": true
+            },
+            "reply_to_queue": {
+                "description": "Очередь для ответов RPC-запросов (только для RPC событий)",
+                "type": "string",
+                "required": false
+            },
+            "dead_to_queue": {
+                "description": "Dead letter очередь для сообщений, которые не удалось обработать",
+                "type": "string",
+                "required": true
+            },
+            "retry_to_queue": {
+                "description": "Retry очередь для повторной обработки неуспешных сообщений",
+                "type": "string",
+                "required": false
+            },
+            "mandatory": {
+                "description": "Если true - сообщение должно быть доставлено в очередь",
+                "type": "boolean",
+                "default": true,
+                "required": false
+            },
+            "delivery_mode": {
+                "description": "Режим доставки: 1 - непостоянный, 2 - постоянный",
+                "type": "integer",
+                "values": [1, 2],
+                "default": 2,
+                "required": false
+            },
+            "publisher_confirms": {
+                "description": "Если true - включены подтверждения публикации",
+                "type": "boolean",
+                "default": true,
+                "required": false
+            },
+            "max_retries": {
+                "description": "Максимальное количество попыток обработки сообщения",
+                "type": "integer",
+                "default": 3,
+                "required": false
+            },
+            "consumer_prefetch": {
+                "description": "Количество сообщений, которые consumer может получить без подтверждения",
+                "type": "integer",
+                "default": 50,
+                "required": false
+            },
+            "comment": {
+                "description": "Комментарий к событию",
+                "type": "string",
+                "required": true
+            },
+            "request_example": {
+                "description": "Пример структуры запроса",
+                "type": "object",
+                "required": true
+            },
+            "response_example": {
+                "description": "Пример структуры ответа (только для RPC событий)",
+                "type": "object",
+                "required": false
+            }
+        }
+    },
+
+    "services": {
+        "description": "Настройки взаимодействия сервисов в системе",
+        "example": {
+            "AuthzService": {
+                "publishes": [],
+                "subscribes": [
+                    "authn_user_create",
+                    "authn_user_update",
+                    "authn_user_delete",
+                    "api_role_create",
+                    "api_role_read",
+                    "api_role_update",
+                    "api_role_delete",
+                    "api_user_rejection_create",
+                    "api_user_rejection_read",
+                    "api_user_rejection_delete"
+                ]
+            },
+            "AuthnService": {
+                "publishes": [
+                    "authn_user_create",
+                    "authn_user_update",
+                    "authn_user_delete"
+                ],
+                "subscribes": [
+                    "api_user_create",
+                    "api_user_read",
+                    "api_user_update",
+                    "api_user_delete"
+                ]
+            },
+            "InternalApi": {
+                "publishes": [
+                    "api_role_create",
+                    "api_role_read",
+                    "api_role_update",
+                    "api_role_delete",
+                    "api_user_create",
+                    "api_user_read",
+                    "api_user_update",
+                    "api_user_delete",
+                    "api_user_rejection_create",
+                    "api_user_rejection_read",
+                    "api_user_rejection_delete"
+                ],
+                "subscribes": []
+            }
+        },
+        "fields": {
+            "publishes": {
+                "description": "Список событий, которые сервис может публиковать",
+                "type": "array",
+                "items": {
+                    "type": "string",
+                    "description": "Имя события из блока event_types"
+                },
+                "required": true
+            },
+            "subscribes": {
+                "description": "Список событий, на которые сервис подписывается",
+                "type": "array",
+                "items": {
+                    "type": "string",
+                    "description": "Имя события из блока event_types"
+                },
+                "required": true
+            }
+        }
+    },
+
+    "naming_conventions": {
+        "exchanges": "service.exchange[.type] (например: api.exchange, api.exchange.retry, api.exchange.dead, api.exchange.reply)",
+        "queues": "service.entity.action.queue[.type] (например: api.role.create.queue, api.role.create.queue.retry, api.role.create.queue.dead)",
+        "routing_keys": "service.entity.action (например: api.role.create, authn.user.update)",
+        "event_types": "service_entity_action (например: api_role_create, authn_user_update)",
+        "services": "ServiceName (например: AuthzService, AuthnService, InternalApi)"
+    },
+
+    "retry_logic": {
+        "description": "Логика повторной обработки сообщений",
+        "flow": [
+            "1. Сообщение отправляется в основную очередь",
+            "2. При ошибке обработки сообщение отправляется в retry-очередь с TTL",
+            "3. После истечения TTL сообщение возвращается в основную очередь",
+            "4. При превышении max_retries сообщение отправляется в dead letter очередь"
+        ],
+        "ttl_values": {
+            "retry_queue": "5000ms (5 секунд)",
+            "dead_queue": "604800000ms (7 дней)",
+            "reply_queue": "60000ms (1 минута)"
+        }
+    },
+
+    "rpc_pattern": {
+        "description": "Паттерн Request-Reply для RPC-запросов",
+        "flow": [
+            "1. Producer отправляет сообщение с correlation_id и reply_to",
+            "2. Consumer обрабатывает сообщение и отправляет ответ в reply_to очередь",
+            "3. Producer получает ответ по correlation_id",
+            "4. При ошибке отправляется структурированная ошибка в reply_to очередь"
+        ],
+        "required_fields": {
+            "correlation_id": "Уникальный идентификатор запроса (UUID)",
+            "reply_to": "Имя очереди для ответа",
+            "delivery_mode": "2 (постоянный)",
+            "mandatory": "true"
+        }
+    }
+}

@@ -1,0 +1,8 @@
+rabbitmq_broker_data
+cmd
+details
+coverage_linux_html
+coverage_win_html
+rabbitmq_stream_config.json
+docgen.exe
+build

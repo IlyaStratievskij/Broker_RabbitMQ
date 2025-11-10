@@ -1,0 +1,1840 @@
+{
+    "title": "Спецификация взаимодействия сервисов через RabbitMQ (очереди)",
+    "version": "2.0.0",
+    "format": "JSON",
+    "exchanges": {
+        "api.exchange": {
+            "type": "direct",
+            "description": "Обменник для запросов через Internal API"
+        },
+        "api.exchange.retry": {
+            "type": "direct",
+            "description": "Обменник для повторных событий Internal API"
+        },
+        "api.exchange.dead": {
+            "type": "direct",
+            "description": "DLX для сообщений Internal API"
+        },
+        "api.exchange.reply": {
+            "type": "direct",
+            "description": "Exchange для ответов RPC InternalApi"
+        },
+
+        "authn.exchange": {
+            "type": "direct",
+            "description": "Обменник для событий AuthnService -> AuthzService"
+        },
+        "authn.exchange.retry": {
+            "type": "direct",
+            "description": "Обменник для повторных событий AuthnService"
+        },
+        "authn.exchange.dead": {
+            "type": "direct",
+            "description": "DLX для сообщений AuthnService"
+        },
+        "authn.exchange.reply": {
+            "type": "direct",
+            "description": "Exchange для ответов RPC AuthnService"
+        },
+
+        "authz.exchange": {
+            "type": "direct",
+            "description": "Обменник для событий AuthzService -> AuthnService"
+        },
+        "authz.exchange.retry": {
+            "type": "direct",
+            "description": "Обменник для повторных событий AuthzService"
+        },
+        "authz.exchange.dead": {
+            "type": "direct",
+            "description": "DLX для сообщений AuthzService"
+        },
+        "authz.exchange.reply": {
+            "type": "direct",
+            "description": "Exchange для ответов RPC AuthzService"
+        }
+    },
+    "queues": {
+        "api.authz.roles.create.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.create",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.create",
+            "description": "Основная очередь для RPC-запросов на создание правил авторизации"
+        },
+        "api.authz.roles.create.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.create.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.create"
+        },
+        "api.authz.roles.create.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.create",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.create",
+            "description": "Retry-очередь для api.authz.roles.create"
+        },
+        "api.authz.roles.create.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.create.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.create (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.roles.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.read",
+            "description": "Основная очередь для RPC-запросов на чтение правил авторизации"
+        },
+        "api.authz.roles.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.read"
+        },
+        "api.authz.roles.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.read",
+            "description": "Retry-очередь для api.authz.roles.read"
+        },
+        "api.authz.roles.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.roles.update.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.update",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.update",
+            "description": "Основная очередь для RPC-запросов на обновление правил авторизации"
+        },
+        "api.authz.roles.update.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.update.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.update"
+        },
+        "api.authz.roles.update.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.update",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.update",
+            "description": "Retry-очередь для api.authz.roles.update"
+        },
+        "api.authz.roles.update.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.update.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.update (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.roles.delete.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.delete",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.delete",
+            "description": "Основная очередь для RPC-запросов на удаление правил авторизации"
+        },
+        "api.authz.roles.delete.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.delete.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.delete"
+        },
+        "api.authz.roles.delete.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.delete",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.delete",
+            "description": "Retry-очередь для api.authz.roles.delete"
+        },
+        "api.authz.roles.delete.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.delete.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.delete (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.users.rejection.create.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.users.rejection.create",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.users.rejection.create",
+            "description": "Основная очередь для RPC-запросов на создание отказа пользователя"
+        },
+        "api.authz.users.rejection.create.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.users.rejection.create.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.users.rejection.create"
+        },
+        "api.authz.users.rejection.create.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.users.rejection.create",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.users.rejection.create",
+            "description": "Retry-очередь для api.authz.users.rejection.create"
+        },
+        "api.authz.users.rejection.create.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.users.rejection.create.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.users.rejection.create (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.users.rejection.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.users.rejection.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.users.rejection.read",
+            "description": "Основная очередь для RPC-запросов на чтение отказов пользователей"
+        },
+        "api.authz.users.rejection.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.users.rejection.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.users.rejection.read"
+        },
+        "api.authz.users.rejection.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.users.rejection.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.users.rejection.read",
+            "description": "Retry-очередь для api.authz.users.rejection.read"
+        },
+        "api.authz.users.rejection.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.users.rejection.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.users.rejection.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.users.rejection.delete.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.users.rejection.delete",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.users.rejection.delete",
+            "description": "Основная очередь для RPC-запросов на удаление отказов пользователей"
+        },
+        "api.authz.users.rejection.delete.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.users.rejection.delete.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.users.rejection.delete"
+        },
+        "api.authz.users.rejection.delete.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.users.rejection.delete",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.users.rejection.delete",
+            "description": "Retry-очередь для api.authz.users.rejection.delete"
+        },
+        "api.authz.users.rejection.delete.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.users.rejection.delete.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.users.rejection.delete (сообщения, требующие ручной обработки)"
+        },
+
+
+        "api.authz.roles.permissions.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.permissions.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.permissions.read",
+            "description": "Основная очередь для RPC-запросов на чтение разрешений ролей"
+        },
+        "api.authz.roles.permissions.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.permissions.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.permissions.read"
+        },
+        "api.authz.roles.permissions.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.permissions.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.permissions.read",
+            "description": "Retry-очередь для api.authz.roles.permissions.read"
+        },
+        "api.authz.roles.permissions.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.permissions.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.permissions.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.roles.permissions.update.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.permissions.update",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.permissions.update",
+            "description": "Основная очередь для RPC-запросов на обновление разрешений ролей"
+        },
+        "api.authz.roles.permissions.update.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.permissions.update.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.permissions.update"
+        },
+        "api.authz.roles.permissions.update.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.permissions.update",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.permissions.update",
+            "description": "Retry-очередь для api.authz.roles.permissions.update"
+        },
+        "api.authz.roles.permissions.update.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.permissions.update.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.permissions.update (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.system.functions.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.system.functions.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.system.functions.read",
+            "description": "Основная очередь для RPC-запросов на чтение системных функций"
+        },
+        "api.authz.system.functions.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.system.functions.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.system.functions.read"
+        },
+        "api.authz.system.functions.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.system.functions.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.system.functions.read",
+            "description": "Retry-очередь для api.authz.system.functions.read"
+        },
+        "api.authz.system.functions.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.system.functions.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.system.functions.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.users_by_id.delete.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.users_by_id.delete",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.users_by_id.delete",
+            "description": "Основная очередь для RPC-запросов на удаление пользователей по ID"
+        },
+        "api.authz.users_by_id.delete.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.users_by_id.delete.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.users_by_id.delete"
+        },
+        "api.authz.users_by_id.delete.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.users_by_id.delete",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.users_by_id.delete",
+            "description": "Retry-очередь для api.authz.users_by_id.delete"
+        },
+        "api.authz.users_by_id.delete.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.users_by_id.delete.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.users_by_id.delete (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.users_by_id.create.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.users_by_id.create",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.users_by_id.create",
+            "description": "Основная очередь для RPC-запросов на создание пользователей по ID"
+        },
+        "api.authz.users_by_id.create.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.users_by_id.create.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.users_by_id.create"
+        },
+        "api.authz.users_by_id.create.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.users_by_id.create",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.users_by_id.create",
+            "description": "Retry-очередь для api.authz.users_by_id.create"
+        },
+        "api.authz.users_by_id.create.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.users_by_id.create.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.users_by_id.create (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.roles.info.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.info.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.info.read",
+            "description": "Основная очередь для RPC-запросов на чтение информации о ролях"
+        },
+        "api.authz.roles.info.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.info.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.info.read"
+        },
+        "api.authz.roles.info.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.info.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.info.read",
+            "description": "Retry-очередь для api.authz.roles.info.read"
+        },
+        "api.authz.roles.info.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.info.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.info.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.roles.child.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.child.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.child.read",
+            "description": "Основная очередь для RPC-запросов на чтение дочерних ролей"
+        },
+        "api.authz.roles.child.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.child.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.child.read"
+        },
+        "api.authz.roles.child.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.child.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.child.read",
+            "description": "Retry-очередь для api.authz.roles.child.read"
+        },
+        "api.authz.roles.child.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.child.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.child.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.roles.users.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.roles.users.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.roles.users.read",
+            "description": "Основная очередь для RPC-запросов на чтение пользователей роли"
+        },
+        "api.authz.roles.users.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.roles.users.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.roles.users.read"
+        },
+        "api.authz.roles.users.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.roles.users.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.roles.users.read",
+            "description": "Retry-очередь для api.authz.roles.users.read"
+        },
+        "api.authz.roles.users.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.roles.users.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.roles.users.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authz.users.roles.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authz.users.roles.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authz.users.roles.read",
+            "description": "Основная очередь для RPC-запросов на чтение ролей пользователей"
+        },
+        "api.authz.users.roles.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authz.users.roles.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authz.reply.dead",
+            "description": "Reply-очередь для api.authz.users.roles.read"
+        },
+        "api.authz.users.roles.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authz.users.roles.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authz.users.roles.read",
+            "description": "Retry-очередь для api.authz.users.roles.read"
+        },
+        "api.authz.users.roles.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.users.roles.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authz.users.roles.read (сообщения, требующие ручной обработки)"
+        },
+
+
+        "api.authn.users.create.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authn.users.create",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authn.users.create",
+            "description": "Основная очередь для RPC-запросов на создание пользователей"
+        },
+        "api.authn.users.create.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authn.users.create.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authn.reply.dead",
+            "description": "Reply-очередь для api.authn.users.create"
+        },
+        "api.authn.users.create.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authn.users.create",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authn.users.create",
+            "description": "Retry-очередь для api.authn.users.create"
+        },
+        "api.authn.users.create.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authn.users.create.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authn.users.create (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authn.users.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authn.users.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authn.users.read",
+            "description": "Основная очередь для RPC-запросов на чтение пользователей"
+        },
+        "api.authn.users.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authn.users.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authn.reply.dead",
+            "description": "Reply-очередь для api.authn.users.read"
+        },
+        "api.authn.users.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authn.users.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authn.users.read",
+            "description": "Retry-очередь для api.authn.users.read"
+        },
+        "api.authn.users.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authn.users.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authn.users.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authn.users.update.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authn.users.update",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authn.users.update",
+            "description": "Основная очередь для RPC-запросов на изменение пользователей"
+        },
+        "api.authn.users.update.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authn.users.update.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authn.reply.dead",
+            "description": "Reply-очередь для api.authn.users.update"
+        },
+        "api.authn.users.update.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authn.users.update",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authn.users.update",
+            "description": "Retry-очередь для api.authn.users.update"
+        },
+        "api.authn.users.update.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authn.users.update.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authn.users.update (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authn.users.delete.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authn.users.delete",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authn.users.delete",
+            "description": "Основная очередь для RPC-запросов на удаление пользователей"
+        },
+        "api.authn.users.delete.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authn.users.delete.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authn.reply.dead",
+            "description": "Reply-очередь для api.authn.users.delete"
+        },
+        "api.authn.users.delete.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authn.users.delete",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authn.users.delete",
+            "description": "Retry-очередь для api.authn.users.delete"
+        },
+        "api.authn.users.delete.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authn.users.delete.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authn.users.delete (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authn.users.logout.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authn.users.logout",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authn.users.logout",
+            "description": "Основная очередь для RPC-запросов на выход пользователя из системы"
+        },
+        "api.authn.users.logout.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authn.users.logout.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authn.reply.dead",
+            "description": "Reply-очередь для api.authn.users.logout"
+        },
+        "api.authn.users.logout.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authn.users.logout",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authn.users.logout",
+            "description": "Retry-очередь для api.authn.users.logout"
+        },
+        "api.authn.users.logout.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authn.users.logout.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authn.users.logout (сообщения, требующие ручной обработки)"
+        },
+
+
+        "api.authn.users.selected.read.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authn.users.selected.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authn.users.selected.read",
+            "description": "Основная очередь для RPC-запросов на чтение выбранных пользователей"
+        },
+        "api.authn.users.selected.read.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authn.users.selected.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authn.reply.dead",
+            "description": "Reply-очередь для api.authn.users.selected.read"
+        },
+        "api.authn.users.selected.read.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authn.users.selected.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authn.users.selected.read",
+            "description": "Retry-очередь для api.authn.users.selected.read"
+        },
+        "api.authn.users.selected.read.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authn.users.selected.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authn.users.selected.read (сообщения, требующие ручной обработки)"
+        },
+
+        "api.authn.user.queue": {
+            "exchange": "api.exchange",
+            "routing_key": "api.authn.user",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange.retry",
+            "x-dead-letter-routing-key": "api.authn.user",
+            "description": "Основная очередь для RPC-запросов на аутентификацию пользователя"
+        },
+        "api.authn.user.queue.reply": {
+            "exchange": "api.exchange.reply",
+            "routing_key": "api.authn.user.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "api.exchange.dead",
+            "x-dead-letter-routing-key": "api.authn.reply.dead",
+            "description": "Reply-очередь для api.authn.user"
+        },
+        "api.authn.user.queue.retry": {
+            "exchange": "api.exchange.retry",
+            "routing_key": "api.authn.user",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "api.exchange",
+            "x-dead-letter-routing-key": "api.authn.user",
+            "description": "Retry-очередь для api.authn.user"
+        },
+        "api.authn.user.queue.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authn.user.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для api.authn.user (сообщения, требующие ручной обработки)"
+        },
+
+        "authn.authz.session.created.queue": {
+            "exchange": "authn.exchange",
+            "routing_key": "authn.authz.session.created",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authn.exchange.retry",
+            "x-dead-letter-routing-key": "authn.authz.session.created",
+            "description": "Основная очередь для создания сессии"
+        },
+        "authn.authz.session.created.queue.reply": {
+            "exchange": "authn.exchange.reply",
+            "routing_key": "authn.authz.session.created.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "authn.exchange.dead",
+            "x-dead-letter-routing-key": "authn.authz.reply.dead",
+            "description": "Reply-очередь для authn.authz.session.created"
+        },
+        "authn.authz.session.created.queue.retry": {
+            "exchange": "authn.exchange.retry",
+            "routing_key": "authn.authz.session.created",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authn.exchange",
+            "x-dead-letter-routing-key": "authn.authz.session.created",
+            "description": "Retry-очередь для authn.authz.session.created"
+        },
+        "authn.authz.session.created.queue.dead": {
+            "exchange": "authn.exchange.dead",
+            "routing_key": "authn.authz.session.created.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для authn.authz.session.created (сообщения, требующие ручной обработки)"
+        },
+        "authn.authz.session.canceled.queue": {
+            "exchange": "authn.exchange",
+            "routing_key": "authn.authz.session.canceled",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authn.exchange.retry",
+            "x-dead-letter-routing-key": "authn.authz.session.canceled",
+            "description": "Основная очередь для отмены сессии"
+        },
+        "authn.authz.session.canceled.queue.reply": {
+            "exchange": "authn.exchange.reply",
+            "routing_key": "authn.authz.session.canceled.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "authn.exchange.dead",
+            "x-dead-letter-routing-key": "authn.authz.reply.dead",
+            "description": "Reply-очередь для authn.authz.session.canceled"
+        },
+        "authn.authz.session.canceled.queue.retry": {
+            "exchange": "authn.exchange.retry",
+            "routing_key": "authn.authz.session.canceled",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authn.exchange",
+            "x-dead-letter-routing-key": "authn.authz.session.canceled",
+            "description": "Retry-очередь для authn.authz.session.canceled"
+        },
+        "authn.authz.session.canceled.queue.dead": {
+            "exchange": "authn.exchange.dead",
+            "routing_key": "authn.authz.session.canceled.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для authn.authz.session.canceled (сообщения, требующие ручной обработки)"
+        },
+
+        "authz.authn.session.read.queue": {
+            "exchange": "authz.exchange",
+            "routing_key": "authz.authn.session.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authz.exchange.retry",
+            "x-dead-letter-routing-key": "authz.authn.session.read",
+            "description": "Основная очередь для чтения сессии"
+        },
+        "authz.authn.session.read.queue.reply": {
+            "exchange": "authz.exchange.reply",
+            "routing_key": "authz.authn.session.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "authz.exchange.dead",
+            "x-dead-letter-routing-key": "authz.authn.reply.dead",
+            "description": "Reply-очередь для authz.authn.session.read"
+        },
+        "authz.authn.session.read.queue.retry": {
+            "exchange": "authz.exchange.retry",
+            "routing_key": "authz.authn.session.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authz.exchange",
+            "x-dead-letter-routing-key": "authz.authn.session.read",
+            "description": "Retry-очередь для authz.authn.session.read"
+        },
+        "authz.authn.session.read.queue.dead": {
+            "exchange": "authz.exchange.dead",
+            "routing_key": "authz.authn.session.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для authz.authn.session.read (сообщения, требующие ручной обработки)"
+        },
+
+        "authz.authn.all_users.read.queue": {
+            "exchange": "authz.exchange",
+            "routing_key": "authz.authn.all_users.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authz.exchange.retry",
+            "x-dead-letter-routing-key": "authz.authn.all_users.read",
+            "description": "Основная очередь для чтения всех пользователей"
+        },
+        "authz.authn.all_users.read.queue.reply": {
+            "exchange": "authz.exchange.reply",
+            "routing_key": "authz.authn.all_users.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "authz.exchange.dead",
+            "x-dead-letter-routing-key": "authz.authn.reply.dead",
+            "description": "Reply-очередь для authz.authn.all_users.read"
+        },
+        "authz.authn.all_users.read.queue.retry": {
+            "exchange": "authz.exchange.retry",
+            "routing_key": "authz.authn.all_users.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authz.exchange",
+            "x-dead-letter-routing-key": "authz.authn.all_users.read",
+            "description": "Retry-очередь для authz.authn.all_users.read"
+        },
+        "authz.authn.all_users.read.queue.dead": {
+            "exchange": "authz.exchange.dead",
+            "routing_key": "authz.authn.all_users.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для authz.authn.all_users.read (сообщения, требующие ручной обработки)"
+        },
+
+        "authz.authn.selected_users.read.queue": {
+            "exchange": "authz.exchange",
+            "routing_key": "authz.authn.selected_users.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 600000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authz.exchange.retry",
+            "x-dead-letter-routing-key": "authz.authn.selected_users.read",
+            "description": "Основная очередь для чтения выбранных пользователей"
+        },
+        "authz.authn.selected_users.read.queue.reply": {
+            "exchange": "authz.exchange.reply",
+            "routing_key": "authz.authn.selected_users.read.reply",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 300000,
+            "x-max-length-bytes": 10485760,
+            "x-dead-letter-exchange": "authz.exchange.dead",
+            "x-dead-letter-routing-key": "authz.authn.reply.dead",
+            "description": "Reply-очередь для authz.authn.selected_users.read"
+        },
+        "authz.authn.selected_users.read.queue.retry": {
+            "exchange": "authz.exchange.retry",
+            "routing_key": "authz.authn.selected_users.read",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 5000,
+            "x-max-length-bytes": 52428800,
+            "x-dead-letter-exchange": "authz.exchange",
+            "x-dead-letter-routing-key": "authz.authn.selected_users.read",
+            "description": "Retry-очередь для authz.authn.selected_users.read"
+        },
+        "authz.authn.selected_users.read.queue.dead": {
+            "exchange": "authz.exchange.dead",
+            "routing_key": "authz.authn.selected_users.read.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 52428800,
+            "description": "Dead-очередь для authz.authn.selected_users.read (сообщения, требующие ручной обработки)"
+        },
+
+        "authn.authz.reply.dead": {
+            "exchange": "authn.exchange.dead",
+            "routing_key": "authn.authz.reply.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 10485760,
+            "description": "Dead-очередь для всех authn.authz reply очередей (сообщения, требующие ручной обработки)"
+        },
+        "authz.authn.reply.dead": {
+            "exchange": "authz.exchange.dead",
+            "routing_key": "authz.authn.reply.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 10485760,
+            "description": "Dead-очередь для всех authz.authn reply очередей (сообщения, требующие ручной обработки)"
+        },
+        "api.authz.reply.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authz.reply.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 10485760,
+            "description": "Dead-очередь для всех api.authz reply очередей (сообщения, требующие ручной обработки)"
+        },
+        "api.authn.reply.dead": {
+            "exchange": "api.exchange.dead",
+            "routing_key": "api.authn.reply.dead",
+            "durable": true,
+            "exclusive": false,
+            "auto_delete": false,
+            "x-message-ttl_ms": 604800000,
+            "x-max-length-bytes": 10485760,
+            "description": "Dead-очередь для всех api.authn reply очередей (сообщения, требующие ручной обработки)"
+        }
+    },
+    "event_types": {
+        "api_authz_roles_create": {
+            "queue": "api.authz.roles.create.queue",
+            "reply_to_queue": "api.authz.roles.create.queue.reply",
+            "dead_to_queue": "api.authz.roles.create.queue.dead",
+            "retry_to_queue": "api.authz.roles.create.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на создание правила авторизации"
+        },
+        "api_authz_roles_read": {
+            "queue": "api.authz.roles.read.queue",
+            "reply_to_queue": "api.authz.roles.read.queue.reply",
+            "dead_to_queue": "api.authz.roles.read.queue.dead",
+            "retry_to_queue": "api.authz.roles.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение правил авторизации"
+        },
+        "api_authz_roles_update": {
+            "queue": "api.authz.roles.update.queue",
+            "reply_to_queue": "api.authz.roles.update.queue.reply",
+            "dead_to_queue": "api.authz.roles.update.queue.dead",
+            "retry_to_queue": "api.authz.roles.update.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на обновление правила авторизации"
+        },
+        "api_authz_roles_delete": {
+            "queue": "api.authz.roles.delete.queue",
+            "reply_to_queue": "api.authz.roles.delete.queue.reply",
+            "dead_to_queue": "api.authz.roles.delete.queue.dead",
+            "retry_to_queue": "api.authz.roles.delete.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на удаление правила авторизации"
+        },
+
+        "api_authz_users_rejection_create": {
+            "queue": "api.authz.users.rejection.create.queue",
+            "reply_to_queue": "api.authz.users.rejection.create.queue.reply",
+            "dead_to_queue": "api.authz.users.rejection.create.queue.dead",
+            "retry_to_queue": "api.authz.users.rejection.create.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на создание отказа пользователя"
+        },
+        "api_authz_users_rejection_read": {
+            "queue": "api.authz.users.rejection.read.queue",
+            "reply_to_queue": "api.authz.users.rejection.read.queue.reply",
+            "dead_to_queue": "api.authz.users.rejection.read.queue.dead",
+            "retry_to_queue": "api.authz.users.rejection.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение отказов пользователей"
+        },
+        "api_authz_users_rejection_delete": {
+            "queue": "api.authz.users.rejection.delete.queue",
+            "reply_to_queue": "api.authz.users.rejection.delete.queue.reply",
+            "dead_to_queue": "api.authz.users.rejection.delete.queue.dead",
+            "retry_to_queue": "api.authz.users.rejection.delete.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на удаление отказов пользователей"
+        },
+
+        "api_authz_roles_permissions_read": {
+            "queue": "api.authz.roles.permissions.read.queue",
+            "reply_to_queue": "api.authz.roles.permissions.read.queue.reply",
+            "dead_to_queue": "api.authz.roles.permissions.read.queue.dead",
+            "retry_to_queue": "api.authz.roles.permissions.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение разрешений ролей"
+        },
+        "api_authz_roles_permissions_update": {
+            "queue": "api.authz.roles.permissions.update.queue",
+            "reply_to_queue": "api.authz.roles.permissions.update.queue.reply",
+            "dead_to_queue": "api.authz.roles.permissions.update.queue.dead",
+            "retry_to_queue": "api.authz.roles.permissions.update.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на обновление разрешений ролей"
+        },
+        "api_authz_system_functions_read": {
+            "queue": "api.authz.system.functions.read.queue",
+            "reply_to_queue": "api.authz.system.functions.read.queue.reply",
+            "dead_to_queue": "api.authz.system.functions.read.queue.dead",
+            "retry_to_queue": "api.authz.system.functions.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение системных функций"
+        },
+        "api_authz_users_by_id_delete": {
+            "queue": "api.authz.users_by_id.delete.queue",
+            "reply_to_queue": "api.authz.users_by_id.delete.queue.reply",
+            "dead_to_queue": "api.authz.users_by_id.delete.queue.dead",
+            "retry_to_queue": "api.authz.users_by_id.delete.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на удаление пользователей по ID"
+        },
+        "api_authz_users_by_id_create": {
+            "queue": "api.authz.users_by_id.create.queue",
+            "reply_to_queue": "api.authz.users_by_id.create.queue.reply",
+            "dead_to_queue": "api.authz.users_by_id.create.queue.dead",
+            "retry_to_queue": "api.authz.users_by_id.create.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на создание пользователей по ID"
+        },
+        "api_authz_roles_info_read": {
+            "queue": "api.authz.roles.info.read.queue",
+            "reply_to_queue": "api.authz.roles.info.read.queue.reply",
+            "dead_to_queue": "api.authz.roles.info.read.queue.dead",
+            "retry_to_queue": "api.authz.roles.info.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение информации о ролях"
+        },
+        "api_authz_roles_child_read": {
+            "queue": "api.authz.roles.child.read.queue",
+            "reply_to_queue": "api.authz.roles.child.read.queue.reply",
+            "dead_to_queue": "api.authz.roles.child.read.queue.dead",
+            "retry_to_queue": "api.authz.roles.child.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение дочерних ролей"
+        },
+        "api_authz_roles_users_read": {
+            "queue": "api.authz.roles.users.read.queue",
+            "reply_to_queue": "api.authz.roles.users.read.queue.reply",
+            "dead_to_queue": "api.authz.roles.users.read.queue.dead",
+            "retry_to_queue": "api.authz.roles.users.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение пользователей роли"
+        },
+        "api_authz_users_roles_read": {
+            "queue": "api.authz.users.roles.read.queue",
+            "reply_to_queue": "api.authz.users.roles.read.queue.reply",
+            "dead_to_queue": "api.authz.users.roles.read.queue.dead",
+            "retry_to_queue": "api.authz.users.roles.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение ролей пользователей"
+        },
+
+        "api_authn_users_create": {
+            "queue": "api.authn.users.create.queue",
+            "reply_to_queue": "api.authn.users.create.queue.reply",
+            "dead_to_queue": "api.authn.users.create.queue.dead",
+            "retry_to_queue": "api.authn.users.create.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на создание пользователя"
+        },
+        "api_authn_users_read": {
+            "queue": "api.authn.users.read.queue",
+            "reply_to_queue": "api.authn.users.read.queue.reply",
+            "dead_to_queue": "api.authn.users.read.queue.dead",
+            "retry_to_queue": "api.authn.users.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение пользователя"
+        },
+        "api_authn_users_update": {
+            "queue": "api.authn.users.update.queue",
+            "reply_to_queue": "api.authn.users.update.queue.reply",
+            "dead_to_queue": "api.authn.users.update.queue.dead",
+            "retry_to_queue": "api.authn.users.update.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение пользователя"
+        },
+        "api_authn_users_delete": {
+            "queue": "api.authn.users.delete.queue",
+            "reply_to_queue": "api.authn.users.delete.queue.reply",
+            "dead_to_queue": "api.authn.users.delete.queue.dead",
+            "retry_to_queue": "api.authn.users.delete.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на удаление пользователя"
+        },
+        "api_authn_users_logout": {
+            "queue": "api.authn.users.logout.queue",
+            "reply_to_queue": "api.authn.users.logout.queue.reply",
+            "dead_to_queue": "api.authn.users.logout.queue.dead",
+            "retry_to_queue": "api.authn.users.logout.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на выход пользователя из системы"
+        },
+
+        "api_authn_users_selected_read": {
+            "queue": "api.authn.users.selected.read.queue",
+            "reply_to_queue": "api.authn.users.selected.read.queue.reply",
+            "dead_to_queue": "api.authn.users.selected.read.queue.dead",
+            "retry_to_queue": "api.authn.users.selected.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение выбранных пользователей"
+        },
+        "api_authn_user": {
+            "queue": "api.authn.user.queue",
+            "reply_to_queue": "api.authn.user.queue.reply",
+            "dead_to_queue": "api.authn.user.queue.dead",
+            "retry_to_queue": "api.authn.user.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на аутентификацию пользователя"
+        },
+
+        "authn_authz_session_created": {
+            "queue": "authn.authz.session.created.queue",
+            "reply_to_queue": "authn.authz.session.created.queue.reply",
+            "dead_to_queue": "authn.authz.session.created.queue.dead",
+            "retry_to_queue": "authn.authz.session.created.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "Событие создания сессии Authn -> Authz"
+        },
+        "authn_authz_session_canceled": {
+            "queue": "authn.authz.session.canceled.queue",
+            "reply_to_queue": "authn.authz.session.canceled.queue.reply",
+            "dead_to_queue": "authn.authz.session.canceled.queue.dead",
+            "retry_to_queue": "authn.authz.session.canceled.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "Событие отмены сессии Authn -> Authz"
+        },
+
+        "authz_authn_session_read": {
+            "queue": "authz.authn.session.read.queue",
+            "reply_to_queue": "authz.authn.session.read.queue.reply",
+            "dead_to_queue": "authz.authn.session.read.queue.dead",
+            "retry_to_queue": "authz.authn.session.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение сессии Authz -> Authn"
+        },
+
+        "authz_authn_all_users_read": {
+            "queue": "authz.authn.all_users.read.queue",
+            "reply_to_queue": "authz.authn.all_users.read.queue.reply",
+            "dead_to_queue": "authz.authn.all_users.read.queue.dead",
+            "retry_to_queue": "authz.authn.all_users.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение всех пользователей Authz -> Authn"
+        },
+        "authz_authn_selected_users_read": {
+            "queue": "authz.authn.selected_users.read.queue",
+            "reply_to_queue": "authz.authn.selected_users.read.queue.reply",
+            "dead_to_queue": "authz.authn.selected_users.read.queue.dead",
+            "retry_to_queue": "authz.authn.selected_users.read.queue.retry",
+            "mandatory": true,
+            "delivery_mode": 2,
+            "publisher_confirms": true,
+            "max_retries": 3,
+            "consumer_prefetch": 50,
+            "comment": "RPC-запрос на чтение выбранных пользователей Authz -> Authn"
+        }
+    },
+    "services": {
+        "AuthzService": {
+            "publishes": [
+                "authz_authn_session_read",
+                "authz_authn_all_users_read",
+                "authz_authn_selected_users_read"
+            ],
+            "subscribes": [
+                "api_authz_roles_create",
+                "api_authz_roles_read",
+                "api_authz_roles_update",
+                "api_authz_roles_delete",
+                "api_authz_users_rejection_create",
+                "api_authz_users_rejection_read",
+                "api_authz_users_rejection_delete",
+                "api_authz_roles_permissions_read",
+                "api_authz_roles_permissions_update",
+                "api_authz_system_functions_read",
+                "api_authz_users_by_id_delete",
+                "api_authz_users_by_id_create",
+                "api_authz_roles_info_read",
+                "api_authz_roles_child_read",
+                "api_authz_roles_users_read",
+                "api_authz_users_roles_read",
+
+                "authn_authz_session_created",
+                "authn_authz_session_canceled"
+            ]
+        },
+        "AuthnService": {
+            "publishes": [
+                "authn_authz_session_created",
+                "authn_authz_session_canceled"
+            ],
+            "subscribes": [
+                "api_authn_users_create",
+                "api_authn_users_read",
+                "api_authn_users_update",
+                "api_authn_users_delete",
+                "api_authn_users_selected_read",
+                "api_authn_users_logout",
+                "api_authn_user",
+
+                "authz_authn_session_read",
+                "authz_authn_all_users_read",
+                "authz_authn_selected_users_read"
+            ]
+        },
+        "InternalApi": {
+            "publishes": [
+                "api_authz_roles_create",
+                "api_authz_roles_read",
+                "api_authz_roles_update",
+                "api_authz_roles_delete",
+                "api_authz_users_rejection_create",
+                "api_authz_users_rejection_read",
+                "api_authz_users_rejection_delete",
+                "api_authz_roles_permissions_read",
+                "api_authz_roles_permissions_update",
+                "api_authz_system_functions_read",
+                "api_authz_users_by_id_delete",
+                "api_authz_users_by_id_create",
+                "api_authz_roles_info_read",
+                "api_authz_roles_child_read",
+                "api_authz_roles_users_read",
+                "api_authz_users_roles_read",
+
+                "api_authn_users_create",
+                "api_authn_users_read",
+                "api_authn_users_update",
+                "api_authn_users_delete",
+                "api_authn_users_selected_read",
+                "api_authn_users_logout",
+                "api_authn_user"
+            ],
+            "subscribes": []
+        }
+    }
+}
